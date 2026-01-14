@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BURGERSHOPKZL</title>
+
+<style>
+:root{
+  --bg:#f6f7f9;
+  --card:#ffffff;
+  --accent:#ff7a00;
+  --text:#1c1c1e;
+  --muted:#8e8e93;
+  --red:#ff3b30;
+}
+
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial;
+  background:var(--bg);
+  color:var(--text);
+
+  padding-top:70px;
+  padding-bottom:calc(100px + env(safe-area-inset-bottom));
+
+  -webkit-font-smoothing:antialiased;
+}
+
+
+/* ===== TOP BAR ===== */
+.topbar{
+  position:fixed;
+  top:0;left:0;right:0;
+  height:64px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:100;
+  background:
+    repeating-linear-gradient(
+      75deg,
+      #ffffff 0px,
+      #ffffff 48px,
+      var(--red) 48px,
+      var(--red) 96px
+    );
+  border-bottom:2px solid #fff;
+  box-shadow:0 6px 18px rgba(0,0,0,.12);
+}
+.topbar-title{
+  background:#fff;
+  padding:10px 26px;
+  border-radius:22px;
+  font-weight:800;
+  letter-spacing:1px;
+  box-shadow:
+    0 10px 22px rgba(0,0,0,.18),
+    inset 0 1px 0 rgba(255,255,255,.9);
+}
+
+/* ===== CATEGORIES ===== */
+#categories{
+  display:flex;
+  gap:10px;
+  padding:12px;
+  overflow-x:auto;
+}
+#categories button{
+  background:#fff;
+  border:2px solid #ddd;
+  border-radius:22px;
+  padding:8px 18px;
+  font-size:14px;
+  color:#000;
+  box-shadow:0 6px 14px rgba(0,0,0,.1);
+}
+#categories button.active{
+  border-color:var(--accent);
+  color:var(--accent);
+  box-shadow:0 8px 18px rgba(255,122,0,.35);
+}
+
+/* ===== MENU GRID ===== */
+#menu{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:14px;
+  padding:12px;
+}
+
+/* ===== CARD ===== */
+.food{
+  background:var(--card);
+  border-radius:22px;
+  box-shadow:0 18px 35px rgba(0,0,0,.12);
+  overflow:hidden;
+}
+.food img{
+  width:100%;
+  height:140px;
+  object-fit:cover;
+}
+.food-body{padding:12px;}
+.food-title{font-weight:600;}
+.food-desc{font-size:13px;color:var(--muted);margin:6px 0;}
+.food-price{font-weight:600;margin-bottom:10px;}
+
+/* ===== BUTTONS ===== */
+button{
+  background:linear-gradient(180deg,#ff8a2b,#ff6a00);
+  border:none;
+  border-radius:14px;
+  padding:10px 14px;
+  color:#fff;
+  font-weight:600;
+  box-shadow:0 8px 16px rgba(255,122,0,.35);
+}
+button:active{transform:translateY(2px);}
+
+.qty{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.qty button{
+  width:18px;
+  height:18px;
+  padding:0;
+  font-size:12px;
+  line-height:18px;
+  border-radius:50%;
+}
+
+/* ===== CART PAGE ===== */
+#cartPage{display:none;padding:14px;}
+.cart-item{
+  background:#fff;
+  border-radius:16px;
+  padding:12px;
+  margin-bottom:10px;
+  box-shadow:0 10px 20px rgba(0,0,0,.1);
+}
+.cart-controls{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:6px;
+}
+
+/* ===== INPUTS ===== */
+input,textarea,select{
+  width:100%;
+  border:none;
+  border-radius:14px;
+  padding:12px;
+  margin-bottom:8px;
+  background:#f1f1f4;
+}
+
+/* ===== BOTTOM BAR ===== */
+.bottombar{
+  position:fixed;
+  bottom:0;left:0;right:0;
+  height:72px;
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  z-index:100;
+  background:
+    repeating-linear-gradient(
+      75deg,
+      #ffffff 0px,
+      #ffffff 48px,
+      var(--red) 48px,
+      var(--red) 96px
+    );
+  border-top:2px solid #fff;
+  box-shadow:0 -6px 18px rgba(0,0,0,.12);
+  padding-left:70px;
+  padding-bottom: env(safe-area-inset-bottom);
+
+}
+.nav-btn{
+  z-index:10;
+  position:relative;
+  background:#fff;
+  padding:10px 22px;
+  border-radius:18px;
+  font-weight:700;
+  border:2px solid #ddd;
+  box-shadow:
+    0 8px 18px rgba(0,0,0,.18),
+    inset 0 1px 0 rgba(255,255,255,.9);
+}
+.nav-btn.active{
+  color:var(--accent);
+  border-color:var(--accent);
+}
+
+/* ===== BADGE ===== */
+.badge{
+  position:absolute;
+  top:-6px;right:-6px;
+  background:var(--red);
+  color:#fff;
+  font-size:11px;
+  min-width:18px;height:18px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.insta-bottom{
+  position:absolute;
+  left:14px;
+  z-index:20;
+  background:#fff;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#E1306C;
+  font-size:22px;
+  text-decoration:none;
+  box-shadow:
+    0 8px 18px rgba(0,0,0,.18),
+    inset 0 1px 0 rgba(255,255,255,.9);
+}
+
+.insta-bottom:active{
+  transform:translateY(2px);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+  <div class="topbar-title">BURGERSHOPKZL</div>
+</div>
+
+<div id="categories"></div>
+<div id="menu"></div>
+
+<div id="cartPage">
+  <h2>Корзина</h2>
+  <div id="cart"></div>
+  <p><b>Итого:</b> <span id="total">0</span> ₽</p>
+
+  <input id="phone" value="+7" oninput="formatPhone(this)">
+  <input id="address" placeholder="Адрес">
+
+  <select id="payment">
+    <option>💳 Безналичный</option>
+    <option>🔁 Перевод</option>
+    <option>💵 Наличные</option>
+  </select>
+
+  <textarea id="comment" placeholder="Комментарий"></textarea>
+  <button onclick="submitOrder()">Оформить заказ</button>
+  <hr style="margin:20px 0">
+
+<h3>🕘 История заказов</h3>
+<div id="orderHistory"></div>
+
+</div>
+
+<div class="bottombar">
+
+  <!-- Instagram -->
+  <a href="https://instagram.com/burgershop_kzl"
+     target="_blank"
+     class="insta-bottom">
+    <i class="fa-brands fa-instagram"></i>
+  </a>
+
+  <div class="nav-btn active" id="btnMenu" onclick="showMenuPage()">Меню</div>
+
+  <div class="nav-btn" id="btnCart" onclick="showCartPage()">
+    Корзина
+    <div class="badge" id="cartBadge" style="display:none">0</div>
+  </div>
+
+</div>
+
+
+<script>
+let allData=[],cart=[],currentCategory='Все';
+
+function renderMenu(data){
+  allData=data;
+  renderCategories();
+  showMenu();
+}
+
+function renderCategories(){
+  const cats=['Все',...new Set(allData.map(r=>r[0]))];
+  categories.innerHTML='';
+  cats.forEach(c=>{
+    const b=document.createElement('button');
+    b.textContent=c;
+    if(c===currentCategory)b.classList.add('active');
+    b.onclick=()=>{
+      currentCategory=c;
+      document.querySelectorAll('#categories button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      showMenu();
+    };
+    categories.appendChild(b);
+  });
+}
+
+function showMenu(){
+  menu.innerHTML='';
+  allData.forEach(r=>{
+    if(currentCategory!=='Все'&&r[0]!==currentCategory)return;
+    const item=cart.find(i=>i.name===r[1]);
+    menu.innerHTML+=`
+      <div class="food">
+        <img src="${r[4]}">
+        <div class="food-body">
+          <div class="food-title">${r[1]}</div>
+          <div class="food-desc">${r[3]}</div>
+          <div class="food-price">${r[2]} ₽</div>
+          ${item?`
+            <div class="qty">
+              <button onclick="changeQty('${r[1]}',-1)">−</button>
+              ${item.qty}
+              <button onclick="changeQty('${r[1]}',1)">+</button>
+            </div>`:
+            `<button onclick="addToCart('${r[1]}',${r[2]})">Добавить</button>`}
+        </div>
+      </div>`;
+  });
+}
+
+function drawCart(){
+  const cartDiv=document.getElementById('cart');
+  cartDiv.innerHTML='';
+  let t=0;
+  cart.forEach(i=>{
+    t+=i.qty*i.price;
+    cartDiv.innerHTML+=`
+      <div class="cart-item">
+        <b>${i.name}</b><br>${i.price} ₽
+        <div class="cart-controls">
+          <div class="qty">
+            <button onclick="changeQty('${i.name}',-1)">−</button>
+            ${i.qty}
+            <button onclick="changeQty('${i.name}',1)">+</button>
+          </div>
+        </div>
+      </div>`;
+  });
+  total.innerText=t;
+  updateBadge();
+}
+
+function updateBadge(){
+  const count=cart.reduce((s,i)=>s+i.qty,0);
+  cartBadge.style.display=count?'flex':'none';
+  cartBadge.innerText=count;
+}
+
+function addToCart(n,p){cart.push({name:n,price:p,qty:1});update();}
+function changeQty(n,d){
+  const i=cart.find(x=>x.name===n);
+  i.qty+=d;
+  if(i.qty<=0)cart=cart.filter(x=>x!==i);
+  update();
+}
+function update(){showMenu();drawCart();}
+
+function showMenuPage(){
+  menu.style.display='grid';
+  categories.style.display='flex';
+  cartPage.style.display='none';
+  btnMenu.classList.add('active');
+  btnCart.classList.remove('active');
+  renderOrderHistory();
+
+}
+function showCartPage(){
+  menu.style.display='none';
+  categories.style.display='none';
+  cartPage.style.display='block';
+  btnCart.classList.add('active');
+  btnMenu.classList.remove('active');
+}
+
+function formatPhone(i){
+  let v=i.value.replace(/\D/g,'');
+  if(!v.startsWith('7'))v='7'+v;
+  i.value='+'+v.slice(0,11);
+}
+
+function submitOrder(){
+
+  if(cart.length === 0){
+    alert('🛒 Корзина пуста');
+    return;
+  }
+
+  if(Number(total.innerText) < 900){
+  alert('⚠️ Минимальная сумма заказа — 900 ₽');
+  return;
+}
+
+
+  if(phone.value.length < 12){
+    alert('📞 Введите номер телефона полностью');
+    phone.focus();
+    return;
+  }
+
+  if(address.value.trim() === ''){
+    alert('📍 Укажите адрес доставки');
+    address.focus();
+    return;
+  }
+
+  const orderData = {
+    phone: phone.value,
+    address: address.value,
+    payment: payment.value,
+    comment: comment.value,
+    items: cart,
+    total: total.innerText
+  };
+
+  saveOrderToHistory(orderData);
+
+  google.script.run.sendOrder(orderData);
+
+  alert('Спасибо за заказ 🙏 Доставим в течении часа!');
+
+  cart = [];
+  update();
+  showMenuPage();
+}
+
+function saveOrderToHistory(order){
+  let history = JSON.parse(localStorage.getItem('orderHistory') || '[]');
+  history.unshift(order);
+  history = history.slice(0, 5);
+  localStorage.setItem('orderHistory', JSON.stringify(history));
+}
+
+function renderOrderHistory(){
+  const historyDiv = document.getElementById('orderHistory');
+  const history = JSON.parse(localStorage.getItem('orderHistory') || '[]');
+
+  if(history.length === 0){
+    historyDiv.innerHTML = '<p style="color:#888">Заказов пока нет</p>';
+    return;
+  }
+
+  historyDiv.innerHTML = '';
+  history.forEach((o, index) => {
+    historyDiv.innerHTML += `
+      <div class="cart-item">
+        <b>Заказ #${history.length - index}</b><br>
+        ${o.items.map(i => `${i.name} × ${i.qty}`).join('<br>')}
+        <hr>
+        <b>${o.total} ₽</b>
+      </div>
+    `;
+  });
+}
+
+if (window.Telegram && Telegram.WebApp) {
+  Telegram.WebApp.ready();
+  Telegram.WebApp.expand();
+
+}
+
+google.script.run.withSuccessHandler(renderMenu).getMenu();
+</script>
+
+</body>
+</html>
